@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vedantu Early Learning - Growth Diagnostic</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --vedantu-orange: #FF6B35;
+            --dark: #1a1a1a;
+            --light: #f5f5f5;
+            --text: #333333;
+            --text-light: #666666;
+            --error: #E63946;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: white;
+            color: var(--text);
+        }
+
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* PAGE TRANSITIONS - SLIDING */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        .page.prev {
+            transform: translateX(-100%);
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, var(--vedantu-orange) 0%, #FF8A50 100%);
+            color: white;
+            padding: 40px 25px 35px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 0.9em;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        /* CONTENT */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: #ddd;
+            border-radius: 3px;
+        }
+
+        /* FORM STYLING */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            color: var(--text);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--vedantu-orange);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        .input-hint {
+            font-size: 0.8em;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        /* SECTION TITLES */
+        .section-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .section-subtitle {
+            color: var(--text-light);
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        /* METRICS DISPLAY */
+        .metrics-box {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            font-weight: 500;
+            color: var(--text-light);
+            font-size: 0.95em;
+        }
+
+        .metric-value {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: var(--vedantu-orange);
+        }
+
+        /* ENGAGEMENT RATE CARD */
+        .engagement-card {
+            background: linear-gradient(135deg, var(--vedantu-orange) 0%, #FF8A50 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .engagement-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .engagement-value {
+            font-size: 2.8em;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .engagement-note {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        /* DIAGNOSIS CARDS */
+        .diagnosis-card {
+            background: #FFF5F0;
+            border-left: 4px solid var(--error);
+            border-radius: 8px;
+            padding: 18px;
+            margin: 20px 0;
+        }
+
+        .diagnosis-card h3 {
+            color: var(--error);
+            margin-bottom: 10px;
+            font-size: 1.05em;
+            font-weight: 600;
+        }
+
+        .diagnosis-card p {
+            color: var(--text);
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+
+        /* WHY SECTION */
+        .why-heading {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--text);
+            margin: 25px 0 15px;
+        }
+
+        .reason {
+            margin-bottom: 18px;
+            padding-left: 25px;
+            position: relative;
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+
+        .reason::before {
+            content: '⚠️';
+            position: absolute;
+            left: 0;
+            font-size: 1em;
+        }
+
+        .reason strong {
+            color: var(--vedantu-orange);
+        }
+
+        /* BUTTONS */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            flex-shrink: 0;
+        }
+
+        button {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--vedantu-orange);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background: #FF5520;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--text);
+            flex: 0.4;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        /* PLACEHOLDER SECTION */
+        .placeholder {
+            text-align: center;
+            color: var(--text-light);
+        }
+
+        .placeholder h2 {
+            color: var(--text);
+            margin-bottom: 15px;
+        }
+
+        .placeholder-list {
+            text-align: left;
+            display: inline-block;
+            color: var(--text-light);
+            margin-top: 20px;
+            line-height: 2;
+        }
+
+        .placeholder-list li {
+            list-style: none;
+            margin-bottom: 8px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            .header {
+                padding: 35px 20px 30px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .content {
+                padding: 25px 20px;
+            }
+
+            .button-group {
+                flex-wrap: wrap;
+            }
+
+            .btn-secondary {
+                flex: 0 1 auto;
+            }
+
+            .engagement-value {
+                font-size: 2.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- PAGE 1: INPUT -->
+        <div class="page active" id="page1">
+            <div class="header">
+                <h1>📊 Growth Diagnostic</h1>
+                <p>Step 1 of 3</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Tell Us Your Numbers</h2>
+                <p class="section-subtitle">We'll analyze what's happening with your page</p>
+
+                <div class="form-group">
+                    <label for="followers">Total Followers</label>
+                    <input type="number" id="followers" placeholder="e.g., 49800" value="49800">
+                    <div class="input-hint">Current follower count</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="avgViews">Average Views Per Post</label>
+                    <input type="number" id="avgViews" placeholder="e.g., 1800" value="1800">
+                    <div class="input-hint">Typical reach per post</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="avgLikes">Average Engagement Per Post</label>
+                    <input type="number" id="avgLikes" placeholder="e.g., 10" value="10">
+                    <div class="input-hint">Likes + comments + shares combined</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="postsPerWeek">Posts Per Week</label>
+                    <input type="number" id="postsPerWeek" placeholder="e.g., 3" value="3" step="0.5">
+                    <div class="input-hint">How often you post</div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="goToPage(2)">Continue →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: DIAGNOSIS -->
+        <div class="page" id="page2">
+            <div class="header">
+                <h1>📈 Your Analysis</h1>
+                <p>Step 2 of 3</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Here's What's Happening</h2>
+
+                <div class="metrics-box">
+                    <div class="metric-row">
+                        <span class="metric-label">Followers</span>
+                        <span class="metric-value" id="diagFollowers">-</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Avg Views/Post</span>
+                        <span class="metric-value" id="diagViews">-</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Avg Engagement/Post</span>
+                        <span class="metric-value" id="diagLikes">-</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Posts/Week</span>
+                        <span class="metric-value" id="diagPostsPerWeek">-</span>
+                    </div>
+                </div>
+
+                <div class="engagement-card">
+                    <div class="engagement-label">YOUR ENGAGEMENT RATE</div>
+                    <div class="engagement-value" id="engagementRate">-</div>
+                    <div class="engagement-note" id="engagementNote">Calculating...</div>
+                </div>
+
+                <div class="diagnosis-card">
+                    <h3>🚨 The Problem</h3>
+                    <p>Instagram's algorithm is <strong>actively suppressing your content</strong>. Your reach-to-followers ratio is critically low. That's a signal to Instagram that people don't care about your posts.</p>
+                </div>
+
+                <h3 class="why-heading">Why This is Happening</h3>
+
+                <div class="reason">
+                    <strong>Content Misalignment:</strong> Your feed has holiday posts, sales pitches, Bridgerton vocab lessons, and session clips. Parents don't know what they're following.
+                </div>
+
+                <div class="reason">
+                    <strong>No Engagement Hooks:</strong> Posts go out but there's no reason for people to comment, share, or save. The algorithm immediately cuts your reach.
+                </div>
+
+                <div class="reason">
+                    <strong>Algorithm Suppression:</strong> Instagram prioritizes engagement. Low interaction = algorithm stops showing it. Lower reach = even lower engagement. Downward spiral.
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="goToPage(1)">← Back</button>
+                    <button class="btn-primary" onclick="goToPage(3)">See Solution →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 3: SOLUTION -->
+        <div class="page" id="page3">
+            <div class="header">
+                <h1>🚀 Your Growth Plan</h1>
+                <p>Step 3 of 3</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">50K → 150K Roadmap</h2>
+                <p class="section-subtitle">Target audience focused strategy + content framework</p>
+
+                <!-- TARGET AUDIENCE -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: var(--vedantu-orange); font-weight: 600; margin-bottom: 15px; font-size: 1.1em;">Target Audience: Parents of 6-14 Year Olds</h3>
+                    
+                    <div style="background: var(--light); border-radius: 10px; padding: 18px; margin-bottom: 20px;">
+                        <p style="font-size: 0.95em; line-height: 1.7; color: var(--text-light); margin-bottom: 10px;"><strong>Who They Are:</strong> Parents aged 28-50, urban India, middle-upper class, active on Instagram daily</p>
+                        <p style="font-size: 0.95em; line-height: 1.7; color: var(--text-light); margin-bottom: 10px;"><strong>What They Want:</strong> Expert validation, relatable moments, community, practical tips (NOT hard sales)</p>
+                        <p style="font-size: 0.95em; line-height: 1.7; color: var(--text-light);"><strong>Pain Points:</strong> Screen time guilt, balancing work+parenting, keeping up with other kids, expert reassurance</p>
+                    </div>
+                </div>
+
+                <!-- 3-PILLAR STRATEGY -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: var(--vedantu-orange); font-weight: 600; margin-bottom: 15px; font-size: 1.1em;">The 3-Pillar Strategy</h3>
+                    
+                    <div style="background: #FFF8F0; border-left: 4px solid var(--vedantu-orange); padding: 15px; border-radius: 8px; margin-bottom: 12px;">
+                        <p style="font-weight: 600; color: var(--vedantu-orange); margin-bottom: 8px;">Pillar 1: Educational Value (70%)</p>
+                        <p style="font-size: 0.9em; color: var(--text-light);">Development milestones, parent hacks, myth-busting, expert tips, what NOT to do. Pure learning content parents actually save and share.</p>
+                    </div>
+
+                    <div style="background: #F0F8FF; border-left: 4px solid #2E86AB; padding: 15px; border-radius: 8px; margin-bottom: 12px;">
+                        <p style="font-weight: 600; color: #2E86AB; margin-bottom: 8px;">Pillar 2: Community & Social Proof (20%)</p>
+                        <p style="font-size: 0.9em; color: var(--text-light);">Parent testimonials, student success stories, relatable moments, Q&A, day-in-the-life. Real people, real stories.</p>
+                    </div>
+
+                    <div style="background: #F0FFF0; border-left: 4px solid #06A77D; padding: 15px; border-radius: 8px;">
+                        <p style="font-weight: 600; color: #06A77D; margin-bottom: 8px;">Pillar 3: Soft Brand Touch (10%)</p>
+                        <p style="font-size: 0.9em; color: var(--text-light);">What makes you different, expert teacher moments, value-add CTAs. Non-salesy, helpful mentions.</p>
+                    </div>
+                </div>
+
+                <!-- VIDEO CONTENT TYPES -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: var(--vedantu-orange); font-weight: 600; margin-bottom: 15px; font-size: 1.1em;">Video Content Types to Create</h3>
+                    
+                    <div style="font-size: 0.9em; line-height: 1.8; color: var(--text);">
+                        <p style="margin-bottom: 12px;"><strong>Educational (70%):</strong> Development milestones, parent hacks (5-min activities), myth-busting, what NOT to do, expert tips, learning readiness</p>
+                        <p style="margin-bottom: 12px;"><strong>Community (20%):</strong> Parent testimonials, student success clips, relatable moments, Q&A from DMs, day-in-the-life, parent confessions</p>
+                        <p><strong>Brand (10%):</strong> What makes you different, teacher expertise moments, soft CTAs (free resources, no hard sell)</p>
+                    </div>
+                </div>
+
+                <!-- 4-MONTH ROADMAP -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: var(--vedantu-orange); font-weight: 600; margin-bottom: 15px; font-size: 1.1em;">4-Month Execution Roadmap</h3>
+                    
+                    <div style="background: var(--light); border-radius: 10px; padding: 15px; margin-bottom: 12px;">
+                        <p style="font-weight: 600; color: var(--text); margin-bottom: 8px;">Month 1: Audit & Clarity</p>
+                        <p style="font-size: 0.9em; color: var(--text-light);">Pull analytics, identify what works, define audience, build content calendar, set baseline metrics</p>
+                    </div>
+
+                    <div style="background: var(--light); border-radius: 10px; padding: 15px; margin-bottom: 12px;">
+                        <p style="font-weight: 600; color: var(--text); margin-bottom: 8px;">Month 2: Reposition & Build Engagement</p>
+                        <p style="font-size: 0.9em; color: var(--text-light);">Post 3-4x/week, add engagement hooks to every post, reply within 1 hour, shift to 70/20/10 content mix, track weekly metrics</p>
+                    </div>
+
+                    <div style="background: var(--light); border-radius: 10px; padding: 15px; margin-bottom: 12px;">
+                        <p style="font-weight: 600; color: var(--text); margin-bottom: 8px;">Month 3: Scale & Collaborate</p>
+                        <p style="font-size: 0.9em; color: var(--text-light);">Partner with 5-10 parenting accounts, launch UGC campaign, post more Reels, analyze top content, double down on what works</p>
+                    </div>
+
+                    <div style="background: var(--light); border-radius: 10px; padding: 15px;">
+                        <p style="font-weight: 600; color: var(--text); margin-bottom: 8px;">Month 4+: Optimize & Sustain</p>
+                        <p style="font-size: 0.9em; color: var(--text-light);">Review 3 months of data, maintain posting schedule, continue collabs, refine based on analytics, plan next phase</p>
+                    </div>
+                </div>
+
+                <!-- POSTING STRATEGY -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: var(--vedantu-orange); font-weight: 600; margin-bottom: 15px; font-size: 1.1em;">Posting Strategy</h3>
+                    <p style="font-size: 0.9em; color: var(--text-light); margin-bottom: 15px;"><strong>Pro Tip:</strong> With 50K+ followers, focus on intensity & quality over strict consistency. 1-2 videos in a day works great!</p>
+                    
+                    <div style="background: var(--light); border-radius: 10px; padding: 15px; font-size: 0.9em; line-height: 1.7;">
+                        <p><strong>Weekly Mix (3-4 posts):</strong></p>
+                        <p style="color: var(--text-light);">70% Educational | 20% Community | 10% Brand</p>
+                        <p style="color: var(--text-light); margin-top: 10px;">Format: Vertical Reels (9:16) | Captions always on | Hook in first 1-2 seconds</p>
+                    </div>
+                </div>
+
+                <!-- ENGAGEMENT HOOKS -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: var(--vedantu-orange); font-weight: 600; margin-bottom: 15px; font-size: 1.1em;">Engagement Hooks (Use on Every Post)</h3>
+                    
+                    <div style="font-size: 0.9em; color: var(--text); line-height: 1.8;">
+                        <p style="margin-bottom: 10px;"><strong>Educational:</strong> "Comment ✓ if your kid can do this" | "Save this for when you're teaching X" | "Who else struggles? 🙋"</p>
+                        <p style="margin-bottom: 10px;"><strong>Community:</strong> "Me too 🙋" | "Your kid can do this too" | "Tag a parent friend in this situation"</p>
+                        <p><strong>Brand:</strong> "Does this match your parenting style?" | "Save this for later" | "This is why we do what we do"</p>
+                    </div>
+                </div>
+
+                <!-- KPI TARGETS -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: var(--vedantu-orange); font-weight: 600; margin-bottom: 15px; font-size: 1.1em;">KPI Targets & Growth Projections</h3>
+                    
+                    <div style="background: var(--light); border-radius: 10px; padding: 15px;">
+                        <p style="font-size: 0.9em; margin-bottom: 12px;"><strong>Today:</strong> 49.8K followers | 1.8K avg views | 10 avg engagement | 0.5% engagement rate</p>
+                        <p style="font-size: 0.9em; margin-bottom: 12px;"><strong>Month 2:</strong> 56-58K followers | 2.5K-3K views | 3-4% engagement rate</p>
+                        <p style="font-size: 0.9em; margin-bottom: 12px;"><strong>Month 3:</strong> 75-80K followers | 4K-5K views | 4-5% engagement rate</p>
+                        <p style="font-size: 0.9em;"><strong>Month 6:</strong> 100K-120K followers | 6K-7K views | 5-7% engagement rate</p>
+                    </div>
+                </div>
+
+                <!-- KEY SUCCESS FACTORS -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: var(--vedantu-orange); font-weight: 600; margin-bottom: 15px; font-size: 1.1em;">Critical Success Factors</h3>
+                    
+                    <div style="font-size: 0.9em; color: var(--text); line-height: 1.8;">
+                        <p style="margin-bottom: 10px;">✓ <strong>Consistency:</strong> Post 3-4x/week at consistent times (algorithm notices patterns)</p>
+                        <p style="margin-bottom: 10px;">✓ <strong>Engagement Hooks:</strong> Every post needs a reason for people to comment/save/share</p>
+                        <p style="margin-bottom: 10px;">✓ <strong>Reply Within 1 Hour:</strong> Boost algorithm, build community, show you care</p>
+                        <p style="margin-bottom: 10px;">✓ <strong>Content Mix:</strong> 70/20/10—don't deviate. Educational resonates, brand doesn't.</p>
+                        <p>✓ <strong>Track Metrics:</strong> Weekly review. What gets saved/shared? Post more of that.</p>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="goToPage(2)">← Back</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+
+        function goToPage(pageNum) {
+            const pages = document.querySelectorAll('.page');
+            
+            // Remove active and prev classes
+            pages.forEach(page => {
+                page.classList.remove('active', 'prev');
+            });
+
+            // Set the direction
+            if (pageNum > currentPage) {
+                // Going forward
+                document.getElementById(`page${currentPage}`).classList.add('prev');
+            } else {
+                // Going backward
+                document.getElementById(`page${pageNum}`).classList.add('prev');
+            }
+
+            // Set new page as active
+            document.getElementById(`page${pageNum}`).classList.add('active');
+            currentPage = pageNum;
+
+            // If going to page 2, calculate metrics
+            if (pageNum === 2) {
+                displayDiagnosis();
+            }
+        }
+
+        function displayDiagnosis() {
+            const followers = parseInt(document.getElementById('followers').value) || 0;
+            const avgViews = parseInt(document.getElementById('avgViews').value) || 0;
+            const avgLikes = parseInt(document.getElementById('avgLikes').value) || 0;
+            const postsPerWeek = parseFloat(document.getElementById('postsPerWeek').value) || 0;
+
+            // Display metrics
+            document.getElementById('diagFollowers').textContent = followers.toLocaleString();
+            document.getElementById('diagViews').textContent = avgViews.toLocaleString();
+            document.getElementById('diagLikes').textContent = avgLikes.toLocaleString();
+            document.getElementById('diagPostsPerWeek').textContent = postsPerWeek;
+
+            // Calculate engagement rate
+            const engagementRate = avgViews > 0 ? ((avgLikes / avgViews) * 100).toFixed(2) : 0;
+            document.getElementById('engagementRate').textContent = engagementRate + '%';
+
+            // Engagement rate note
+            const engagementNote = document.getElementById('engagementNote');
+            if (engagementRate < 3) {
+                engagementNote.textContent = 'Critical 🚨 | Healthy: 5-8%';
+            } else if (engagementRate < 5) {
+                engagementNote.textContent = 'Below Average ⚠️ | Healthy: 5-8%';
+            } else {
+                engagementNote.textContent = 'On Track ✓ | Healthy: 5-8%';
+            }
+        }
+    </script>
+</body>
+</html>
